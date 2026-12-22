@@ -1,0 +1,66 @@
+name: Gerar APK e AAB - A Casa Sombria
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'casa-sombria-demo/**'
+      - 'casa-sombria-oficial/**'
+      - '.github/workflows/android-build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: oficial
+            folder: casa-sombria-oficial
+          - game: demo
+            folder: casa-sombria-demo
+
+    name: Compilar ${{ matrix.game }}
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependências
+        working-directory: ${{ matrix.folder }}/capacitor
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Ajustar orientação
+        working-directory: ${{ matrix.folder }}/capacitor
+        run: |
+          bash android-landscape.sh
+
+      - name: Compilar
+        working-directory: ${{ matrix.folder }}/capacitor/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+
+      - name: Salvar APK e AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: casa-sombria-${{ matrix.game }}
+          path: |
+            ${{ matrix.folder }}/capacitor/android/app/build/outputs/apk/debug/*.apk
+            ${{ matrix.folder }}/capacitor/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
