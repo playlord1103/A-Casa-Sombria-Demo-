@@ -1,0 +1,1 @@
+No Xcode: Target > General > Deployment Info > Device Orientation: marque só Landscape Left e Landscape Right. Marque também "Requires full screen".

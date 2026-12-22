@@ -1,0 +1,12 @@
+{
+  "appId": "com.playlord.casasombria",
+  "appName": "A Casa Sombria",
+  "webDir": "../www",
+  "backgroundColor": "#000000",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}
